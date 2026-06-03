@@ -1,0 +1,11 @@
+
+Objects/
+DebugConfig/
+MDK-ARM/Armbot-G4/
+
+
+VSCode_Space/build/
+VSCode_Space/.eide/log/
+VSCode_Space/.eide/deps/
+VSCode_Space/.eide/builder.json
+VSCode_Space/compile_commands.json
