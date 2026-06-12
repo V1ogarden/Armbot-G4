@@ -1,8 +1,8 @@
 version: "4.1"
 name: Armbot-G4
 type: ARM
-deviceName: null
-packDir: null
+deviceName: STM32G431RBTx
+packDir: .pack/Keil/STM32G4xx_DFP.1.4.0
 srcDirs: []
 virtualFolder:
   name: <virtual_root>
@@ -82,6 +82,7 @@ targets:
         - USE_HAL_DRIVER
         - STM32G431xx
       incList:
+        - .
         - ../Core/Inc
         - ../Drivers/STM32G4xx_HAL_Driver/Inc
         - ../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy
@@ -210,4 +211,19 @@ targets:
         otherCmds: ""
         proType: 1
         speed: 8000
-    uploader: JLink
+      OpenOCD:
+        baseAddr: "0x08000000"
+        bin: ""
+        interface: stlink
+        target: stm32f1x
+      STLink:
+        address: "0x8000000"
+        bin: ""
+        elFile: None
+        optionBytes: .eide/armbot-g4.st.option.bytes.ini
+        otherCmds: ""
+        proType: SWD
+        resetMode: default
+        runAfterProgram: true
+        speed: 4000
+    uploader: STLink
