@@ -220,9 +220,7 @@ int main(void)
 			if(current_mode!=target_mode)
 			{
 				if(current_mode==1&&target_mode==0)
-				{
-					
-					float r,h;										
+				{															
 
 					forward_kinematics_full(&target_angles, &target_XYZ);
 
@@ -328,4 +326,3 @@ void assert_failed(uint8_t *file, uint32_t line)
 }
 #endif /* USE_FULL_ASSERT */
 
-//can you feel me?
