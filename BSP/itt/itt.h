@@ -4,7 +4,6 @@
 #include "main.h"
 
 extern char rx_data[];
-extern uint8_t rxdat;
 extern unsigned char rx_pointer;
 extern char rx_cmd[]; 
 extern char rx_eula[];

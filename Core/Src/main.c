@@ -18,6 +18,7 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include "dma.h"
 #include "tim.h"
 #include "usart.h"
 #include "gpio.h"
@@ -104,6 +105,7 @@ int main(void)
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
+  MX_DMA_Init();
   MX_TIM2_Init();
   MX_TIM3_Init();
   MX_USART1_UART_Init();
@@ -116,7 +118,8 @@ int main(void)
 	HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_2);
 	HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_3);
 	
-	HAL_UART_Receive_IT(&huart1,&rxdat,1);
+	HAL_UARTEx_ReceiveToIdle_DMA(&huart1, (uint8_t *)rx_data, 20);
+	__HAL_DMA_DISABLE_IT(huart1.hdmarx, DMA_IT_HT);
 	delay_init(); 
 	
 	Servos_Init();
@@ -197,23 +200,22 @@ int main(void)
 				}
 				else if(current_mode==1)
 				{
-					
-					int roll,pitch,yaw;
-					sscanf(rx_eula,"i,%d,%d,%d,d",&roll,&pitch,&yaw);
-					
-					target_angles.angle1=yaw*2+angle1_lseek;
-					target_angles.angle4=pitch+angle4_lseek;
-					target_angles.angle5=-roll+angle5_lseek;
-//					char tp[20];
-//					sprintf(tp,"a1:%d,a4:%d,a5:%d\n",(int)current_angles.angle1,(int)current_angles.angle4,(int)current_angles.angle5);
-//					HAL_UART_Transmit(&huart1,(uint8_t*)rx_eula,strlen(rx_eula)+2,20);
-//					HAL_UART_Transmit(&huart1,(uint8_t*)tp,strlen(tp),20);			
-
-					if(rx_cmd[1]=='t')
-					{
-						target_mode=0;
-					}
-
+						// 1. 赋初值，防止 sscanf 失败时产生随机野值
+						int p_roll = 0, p_pitch = 0, p_yaw = 0; 
+						
+						// 2. 检查 sscanf 的返回值！只有当完美匹配了 3 个数字时，才更新舵机角度
+						if (sscanf(rx_eula, "i,%d,%d,%d,d", &p_roll, &p_pitch, &p_yaw) == 3)
+						{
+								// 只有数据绝对完整安全，才执行姿态映射
+								target_angles.angle1 = p_yaw * 2 + angle1_lseek;
+								target_angles.angle4 = p_pitch + angle4_lseek;
+								target_angles.angle5 = -p_roll + angle5_lseek;
+						}
+						
+						if(rx_cmd[1]=='t')
+						{
+								target_mode=0;
+						}
 				}
 			}
 
@@ -229,7 +231,7 @@ int main(void)
 			}
 		  Servos_Update();
 
-			delay_ms(10);
+			delay_ms(20);
 			
 			//HAL_UART_Transmit(UART_HandleTypeDef *huart, uint8_t *pData, uint16_t Size, uint32_t Timeout)
 //			HAL_UART_Transmit(&huart1,(uint8_t *)"HELLO",5,50);	
@@ -325,4 +327,3 @@ void assert_failed(uint8_t *file, uint32_t line)
   /* USER CODE END 6 */
 }
 #endif /* USE_FULL_ASSERT */
-
